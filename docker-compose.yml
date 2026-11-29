@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    image: lazizbek-website
+    container_name: lazizbek-website
+    # Bound to localhost only: the host nginx proxies to it, the public can't reach :3000 directly.
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped

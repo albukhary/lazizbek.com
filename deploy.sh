@@ -1,12 +1,18 @@
-BUCKET=lazizbek-prod-website
-REGION=eu-east-1
+#!/usr/bin/env bash
+# Run on the server, from the cloned repo: ./deploy.sh
+# Pulls the latest main, rebuilds the image and restarts the container on 127.0.0.1:3000.
+set -euo pipefail
 
-# assets: long cache
-aws s3 sync ./out "s3://$BUCKET/" --delete \
-  --exclude "index.html" \
-  --cache-control "public,max-age=31536000,immutable"
+cd "$(dirname "$0")"
 
-# index.html: no-cache
-aws s3 cp ./out/index.html "s3://$BUCKET/index.html" \
-  --cache-control "no-cache,no-store,must-revalidate" \
-  --content-type "text/html"
+echo "→ Pulling latest code"
+git pull --ff-only
+
+echo "→ Building and starting container"
+docker compose up -d --build
+
+echo "→ Removing old images"
+docker image prune -f >/dev/null
+
+echo "Deployed $(git rev-parse --short HEAD)"
+docker compose ps
